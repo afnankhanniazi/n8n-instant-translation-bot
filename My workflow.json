@@ -1,0 +1,140 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -320,
+        -64
+      ],
+      "id": "158869f9-b394-4d2a-b9d0-ac60cae30271",
+      "name": "Telegram Trigger",
+      "webhookId": "0516d84a-7b5e-4730-8fda-d832dce53fb8",
+      "credentials": {
+        "telegramApi": {
+          "id": "m18kRZXpwGVp3bCz",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "Detect the language of the following text and translate it to English. Only return the translated English text and nothing else. Here is the text:"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        -128,
+        -80
+      ],
+      "id": "30bba6af-742f-435d-8c6d-fc6943d3e0a2",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.1-8b-instant",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -48,
+        -192
+      ],
+      "id": "1600b022-50da-4ab2-9f26-2adb92a4f581",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "baEqgaD8Z2ETTgHm",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        -80
+      ],
+      "id": "8259364d-9f3d-48d9-92d5-14eeae33abb7",
+      "name": "Send a text message",
+      "webhookId": "c4c044f4-4141-4224-938e-f8c855c034f1",
+      "credentials": {
+        "telegramApi": {
+          "id": "m18kRZXpwGVp3bCz",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "e77fe7fc-6869-4188-a4e5-d76bbd71b21a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a389a6ad996502b8eff3ec4e482d253d272bf3426a193e2091eb055b12fd6dfc"
+  },
+  "id": "dK26mVho56wQseQf",
+  "tags": []
+}
